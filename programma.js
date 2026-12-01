@@ -1,8 +1,34 @@
 const messaggio = document.getElementById("messaggio-eventi");
 const griglia = document.getElementById("event-grid");
 
+const URL_EVENTI =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vRixsogqFlKttQTJAwAJMS9MjRmbcKO0SQjVWrnNf6X5Dc1qjXUG76uWqI76GwgB1H0S3VYF_ELTwN6/pub?gid=2098463569&single=true&output=csv";
+
+const URL_SEDI =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vRixsogqFlKttQTJAwAJMS9MjRmbcKO0SQjVWrnNf6X5Dc1qjXUG76uWqI76GwgB1H0S3VYF_ELTwN6/pub?gid=876752746&single=true&output=csv";
+
 function mostraMessaggio(testo) {
   messaggio.textContent = testo;
+}
+
+function leggiCSV(url) {
+  return new Promise((resolve, reject) => {
+    Papa.parse(url, {
+      download: true,
+      header: true,
+      dynamicTyping: false,
+      skipEmptyLines: true,
+      complete: (risultato) => {
+        if (risultato.errors.length > 0) {
+          reject(new Error("Errore durante la lettura di un CSV."));
+          return;
+        }
+
+        resolve(risultato.data);
+      },
+      error: reject
+    });
+  });
 }
 
 function formattaData(data) {
@@ -33,8 +59,11 @@ function creaScheda(evento, sediPerId) {
   meta.className = "event-meta";
 
   const giorno = formattaData(evento.data);
-  const giornoMaiuscolo = giorno.charAt(0).toLocaleUpperCase("it-IT") + giorno.slice(1);
-  meta.textContent = `${giornoMaiuscolo} · ${evento.orario} · ${evento.categoria}`;
+  const giornoMaiuscolo =
+    giorno.charAt(0).toLocaleUpperCase("it-IT") + giorno.slice(1);
+
+  meta.textContent =
+    `${giornoMaiuscolo} · ${evento.orario} · ${evento.categoria}`;
 
   const titolo = document.createElement("h3");
   titolo.textContent = evento.titolo;
@@ -59,23 +88,10 @@ function creaScheda(evento, sediPerId) {
 
 async function caricaProgramma() {
   try {
-    const [rispostaEventi, rispostaSedi] = await Promise.all([
-      fetch("dati/eventi.json"),
-      fetch("dati/sedi.json")
-    ]);
-
-    if (!rispostaEventi.ok || !rispostaSedi.ok) {
-      throw new Error("Impossibile leggere uno o più file JSON.");
-    }
-
     const [eventi, sedi] = await Promise.all([
-      rispostaEventi.json(),
-      rispostaSedi.json()
+      leggiCSV(URL_EVENTI),
+      leggiCSV(URL_SEDI)
     ]);
-
-    if (!Array.isArray(eventi) || !Array.isArray(sedi)) {
-      throw new Error("Il formato dei file JSON non è valido.");
-    }
 
     if (eventi.length === 0) {
       mostraMessaggio("Al momento non ci sono eventi in programma.");
@@ -90,7 +106,9 @@ async function caricaProgramma() {
     messaggio.textContent = "";
   } catch (errore) {
     console.error("Errore nel caricamento del programma:", errore);
-    mostraMessaggio("Non è stato possibile caricare il programma. Riprova più tardi.");
+    mostraMessaggio(
+      "Non è stato possibile caricare il programma. Riprova più tardi."
+    );
   }
 }
 
