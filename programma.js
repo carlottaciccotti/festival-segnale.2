@@ -1,34 +1,8 @@
 const messaggio = document.getElementById("messaggio-eventi");
 const griglia = document.getElementById("event-grid");
 
-const URL_EVENTI =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vRixsogqFlKttQTJAwAJMS9MjRmbcKO0SQjVWrnNf6X5Dc1qjXUG76uWqI76GwgB1H0S3VYF_ELTwN6/pub?gid=2098463569&single=true&output=csv";
-
-const URL_SEDI =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vRixsogqFlKttQTJAwAJMS9MjRmbcKO0SQjVWrnNf6X5Dc1qjXUG76uWqI76GwgB1H0S3VYF_ELTwN6/pub?gid=876752746&single=true&output=csv";
-
 function mostraMessaggio(testo) {
   messaggio.textContent = testo;
-}
-
-function leggiCSV(url) {
-  return new Promise((resolve, reject) => {
-    Papa.parse(url, {
-      download: true,
-      header: true,
-      dynamicTyping: false,
-      skipEmptyLines: true,
-      complete: (risultato) => {
-        if (risultato.errors.length > 0) {
-          reject(new Error("Errore durante la lettura di un CSV."));
-          return;
-        }
-
-        resolve(risultato.data);
-      },
-      error: reject
-    });
-  });
 }
 
 function formattaData(data) {
@@ -48,7 +22,7 @@ function creaScheda(evento, sediPerId) {
 
   const immagine = document.createElement("img");
   immagine.src = evento.immagine;
-  immagine.alt = evento.immagine_alt;
+  immagine.alt = evento.immagine_alt || "";
   immagine.width = 900;
   immagine.height = 600;
 
@@ -77,7 +51,7 @@ function creaScheda(evento, sediPerId) {
   const etichetta = document.createElement("strong");
   etichetta.textContent = "Sede:";
 
-  const sede = sediPerId.get(evento.sede_id);
+  const sede = sediPerId.get(String(evento.sede_id));
   luogo.append(etichetta, ` ${sede ? sede.nome : "Sede da definire"}`);
 
   corpo.append(meta, titolo, descrizione, luogo);
@@ -88,17 +62,23 @@ function creaScheda(evento, sediPerId) {
 
 async function caricaProgramma() {
   try {
-    const [eventi, sedi] = await Promise.all([
-      leggiCSV(URL_EVENTI),
-      leggiCSV(URL_SEDI)
-    ]);
+    const [{ data: eventi, error: erroreEventi }, { data: sedi, error: erroreSedi }] =
+      await Promise.all([
+        supabaseClient.from("eventi").select("*").order("data"),
+        supabaseClient.from("sedi").select("id, nome")
+      ]);
 
-    if (eventi.length === 0) {
+    if (erroreEventi) throw erroreEventi;
+    if (erroreSedi) throw erroreSedi;
+
+    if (!eventi || eventi.length === 0) {
       mostraMessaggio("Al momento non ci sono eventi in programma.");
       return;
     }
 
-    const sediPerId = new Map(sedi.map((sede) => [sede.id, sede]));
+    const sediPerId = new Map(
+      (sedi || []).map((sede) => [String(sede.id), sede])
+    );
 
     griglia.replaceChildren(
       ...eventi.map((evento) => creaScheda(evento, sediPerId))

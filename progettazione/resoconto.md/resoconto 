@@ -7,3 +7,11 @@
 - **Richiesta:** aggiungere il meteo attuale di Torino senza modificare galleria o mappa.
 - **Modifiche:** inserito in `info.html` il riquadro meteo con attribuzione e nota che chiarisce che non è una previsione per il festival; aggiunto uno script che recupera temperatura, vento e orario da Open-Meteo.
 - **Verifica:** controllare la sezione in Live Preview. In caso di errore, la pagina mostra un messaggio di indisponibilità.
+
+## Sessione 2
+- **Che cosa ho chiesto:** guida passo passo per completare la consegna, mantenendo il sito già esistente.
+- **Che cosa ho usato:** i file `dati/eventi.json`, `dati/sedi.json`, `programma.html`, `programma.js` e `dati/SCHEMA.md`, oltre al foglio Google creato per la consegna.
+- **Che cosa ho modificato:** preparati `eventi.csv` e `sedi.csv`; importati i dati nel foglio Google e pubblicate le due schede in formato CSV. Modificato `programma.html` per caricare Papa Parse da CDN e `programma.js` per leggere i CSV pubblicati invece dei JSON. Aggiornata la scheda dati per descrivere il foglio come fonte dei dati e chiarire che i valori CSV sono testo.
+- **Come ho verificato:** controllati i sei eventi e le tre sedi nel foglio e nel Programma in Live Preview. Verificato che una modifica al nome di una sede si rifletta nel sito, che un `sede_id` inesistente mostri «Sede da definire», che l'assenza di righe evento mostri il messaggio previsto e che un indirizzo CSV errato mostri il messaggio d'errore.
+- **Problemi e soluzioni:** inizialmente le schede importate risultavano vuote perché i CSV non erano salvati; dopo aver salvato i file e reimportato i dati, le righe sono comparse correttamente. Era stato copiato anche un indirizzo `pubhtml`; è stato sostituito con l'indirizzo CSV della scheda `sedi`.
+- **Da completare:** controllare il sito a larghezza telefono e computer, aggiornare la repository e verificare la versione pubblica su GitHub Pages.

@@ -41,7 +41,17 @@
 
   <footer class="site-footer"><div class="container"><p>Segnale · Progetto didattico · Festival immaginario</p></div></footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-  <script src="programma.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "INCOLLA_QUI_IL_PROJECT_URL";
+  const SUPABASE_ANON_KEY = "INCOLLA_QUI_LA_CHIAVE_ANON_PUBLIC";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+</script>
+<script src="programma.js"></script>
+
 </body>
 </html>
